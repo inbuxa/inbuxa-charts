@@ -26,6 +26,12 @@ runs, pinned by digest.
   upgrade without adding the role, nothing breaks: a pod whose role isn't
   in the store runs every task, as `core` did before.
 
+### Added
+- `server.certificates.certManager.rotationPolicy`: `Never` keeps the
+  private key across renewals, so a DANE TLSA record that pins it stays
+  valid. The default, `Always`, makes a new key each time, as before.
+  (#55)
+
 ### Changed
 - Only `mta` delivers outbound mail: `core` runs as the role `core`, which
   leaves delivery out. Before, core delivered a share of it too, from its

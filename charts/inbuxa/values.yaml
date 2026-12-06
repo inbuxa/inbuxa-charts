@@ -220,6 +220,11 @@ server:
       dnsNames: []
       # Renew this long before expiry; empty is cert-manager's default
       renewBefore: ""
+      # Always: a new private key at each renewal. Never: keep the key, so
+      # a DANE TLSA record that pins it (3 1 1) stays valid across
+      # renewals. With Always and DANE, publish the next key's TLSA record
+      # before each renewal.
+      rotationPolicy: Always
 
   # Used for every group that sets no resources of its own
   resources:
