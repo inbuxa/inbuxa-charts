@@ -69,6 +69,19 @@ tests:
         template: server/deployment.yaml
         documentIndex: 0
 
+  - it: keeps the private key across renewals when asked, for DANE
+    template: server/certificate.yaml
+    set:
+      server.certificates.certManager:
+        enabled: true
+        issuerRef: {name: letsencrypt, kind: ClusterIssuer}
+        dnsNames: [mail.example.org]
+        rotationPolicy: Never
+    asserts:
+      - equal:
+          path: spec.privateKey
+          value: {rotationPolicy: Never}
+
   - it: needs an issuer and names
     template: server/certificate.yaml
     set:

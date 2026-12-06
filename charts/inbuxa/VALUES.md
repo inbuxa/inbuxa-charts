@@ -359,6 +359,11 @@ minutes of a renewal, with no restart. Needs server 27.1-rc.33.
   Default: `""`.\
   Renew this long before expiry; empty is cert-manager's default
 
+- **`server.certificates.certManager.rotationPolicy`** (string)\
+  Default: `Always`.\
+  Allowed: one of `"Always"`, `"Never"`.\
+  Always: a new private key at each renewal. Never: keep the key, so a DANE TLSA record that pins it (3 1 1) stays valid across renewals. With Always and DANE, publish the next key's TLSA record before each renewal.
+
 ### `server.resources`
 
 Used for every group that sets no resources of its own

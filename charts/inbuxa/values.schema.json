@@ -399,6 +399,13 @@
                 },
                 "renewBefore": {
                   "type": "string"
+                },
+                "rotationPolicy": {
+                  "type": "string",
+                  "enum": [
+                    "Always",
+                    "Never"
+                  ]
                 }
               }
             }

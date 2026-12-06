@@ -1,0 +1,8 @@
+# refuses: rotationPolicy
+server:
+  certificates:
+    certManager:
+      enabled: true
+      issuerRef: {name: letsencrypt, kind: ClusterIssuer}
+      dnsNames: [mail.example.org]
+      rotationPolicy: Sometimes

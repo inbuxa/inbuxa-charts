@@ -37,5 +37,5 @@ spec:
   renewBefore: {{ . }}
   {{- end }}
   privateKey:
-    rotationPolicy: Always
+    rotationPolicy: {{ $cm.rotationPolicy | default "Always" }}
 {{- end }}
