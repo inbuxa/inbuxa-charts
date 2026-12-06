@@ -6,6 +6,14 @@ Chart versions follow the inbuxa suite: release candidates `27.1.0-rc.N`,
 then `27.1.0`. Each release says which server, webmail and console images it
 runs, pinned by digest.
 
+## Unreleased
+
+### Changed
+- `server.egress.expectedAddresses` also reaches the server, which names
+  those addresses in the SPF records it suggests (server 27.1-rc.51 and
+  later). Before, the suggested SPF named only the MX hosts, which is
+  wrong when mail leaves through an egress gateway.
+
 ## 27.1.0-rc.1
 
 The chart's first release, a release candidate: for test clusters and test

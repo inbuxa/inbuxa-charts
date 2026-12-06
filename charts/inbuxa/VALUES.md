@@ -312,7 +312,7 @@ Everything, including the task scheduler and the alerts. Several replicas take t
 
 ### `server.egress`
 
-The addresses outbound mail should leave from: the ones with reverse DNS (PTR) records and in your SPF. When set, a Job placed like the mta pods asks checkUrl which address it came from after each install and upgrade, and records the answer on the mta Deployment as an event: a Warning when it isn't one of these (kubectl get events). checkUrl answers a GET with the caller's address as plain text; pick one you trust, as it sees your cluster's address.
+The addresses outbound mail should leave from: the ones with reverse DNS (PTR) records and in your SPF. The server names them in the SPF records it suggests for your domains. When set, a Job placed like the mta pods asks checkUrl which address it came from after each install and upgrade, and records the answer on the mta Deployment as an event: a Warning when it isn't one of these (kubectl get events). checkUrl answers a GET with the caller's address as plain text; pick one you trust, as it sees your cluster's address.
 
 - **`server.egress.expectedAddresses`** (list of string)\
   Default: `[]`.

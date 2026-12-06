@@ -9,7 +9,7 @@ the server keeps in that store. Secrets in it are File references.
 {{- fail "server.dataStore is required: the server's data store, with its secrets as File references under /etc/inbuxa/secrets" }}
 {{- end }}
 {{- if not (index .Values.server.dataStore "@type") }}
-{{- fail "server.dataStore needs an \"@type\" (PostgreSql, MySql, FoundationDb, ...)" }}
+{{- fail "server.dataStore needs an \"@type\" (PostgreSql, MySql, ...)" }}
 {{- end }}
 apiVersion: v1
 kind: ConfigMap

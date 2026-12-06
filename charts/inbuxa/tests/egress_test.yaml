@@ -81,3 +81,21 @@ tests:
       server.groups.mta.podLabels: {"inbuxa.org/group": front}
     asserts:
       - failedTemplate: {}
+
+  - it: tells the server where mail leaves from, for the SPF it suggests
+    template: server/deployment.yaml
+    set:
+      server.egress.expectedAddresses: [198.51.100.7, "2001:db8::7"]
+      server.egress.checkUrl: https://echo.example.test/ip
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: INBUXA_OUTBOUND_ADDRESSES, value: "198.51.100.7,2001:db8::7"}
+
+  - it: leaves the SPF to the MX hosts without them
+    template: server/deployment.yaml
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content: {name: INBUXA_OUTBOUND_ADDRESSES}
+          any: true
