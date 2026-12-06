@@ -179,6 +179,12 @@ spec:
             - name: INBUXA_PUBLIC_URL
               value: {{ $server.publicUrl | quote }}
             {{- end }}
+            {{- with $server.egress.expectedAddresses }}
+            # Where outbound mail leaves from, named in the SPF records the
+            # server suggests next to the MX hosts
+            - name: INBUXA_OUTBOUND_ADDRESSES
+              value: {{ join "," . | quote }}
+            {{- end }}
             - name: INBUXA_LISTENER_PORTS
               value: {{ include "inbuxa.server.listenerPorts" $root | quote }}
             # Reached only through the ingress or gateway and the webmail:
