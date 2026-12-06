@@ -164,15 +164,17 @@ server:
       # gateway policy, say. Not app.kubernetes.io/ or inbuxa.org/ ones.
       podLabels: {}
       extraEnv: []
-    # Everything, including the task scheduler and the alerts. Several
-    # replicas take turns: one at a time holds each of those roles (a lease
-    # in the store), and another takes over within about four minutes when
-    # it stops. Needs a coordinator in the store's settings, as several
-    # pods of any group do.
+    # Everything but outbound delivery, including the task scheduler and
+    # the alerts. Several replicas take turns: one at a time holds each of
+    # those roles (a lease in the store), and another takes over within
+    # about four minutes when it stops. Needs a coordinator in the store's
+    # settings, as several pods of any group do. The core role leaves
+    # delivery to mta, so placing mta is enough; with role "" core runs
+    # every task, delivery included, and needs placing like mta.
     core:
       enabled: true
       replicas: 2
-      role: ""
+      role: core
       resources: {}
       nodeSelector: {}
       tolerations: []

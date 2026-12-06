@@ -62,7 +62,7 @@ tests:
           path: spec.strategy.rollingUpdate
           value: {maxSurge: 1, maxUnavailable: 0}
 
-  - it: names each group's role, and none for core
+  - it: names each group's role
     template: server/deployment.yaml
     asserts:
       - contains:
@@ -73,10 +73,21 @@ tests:
           path: spec.template.spec.containers[0].env
           content: {name: INBUXA_ROLE, value: peer-mta}
         documentIndex: 1
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: INBUXA_ROLE, value: core}
+        documentIndex: 2
+
+  - it: names no role for a group whose role is empty
+    template: server/deployment.yaml
+    set:
+      server.groups.core.role: ""
+    documentIndex: 2
+    asserts:
       - notContains:
           path: spec.template.spec.containers[0].env
-          content: {name: INBUXA_ROLE, value: ""}
-        documentIndex: 2
+          content: {name: INBUXA_ROLE}
+          any: true
 
   - it: takes the node's name from the pod
     template: server/deployment.yaml
