@@ -8,7 +8,28 @@ runs, pinned by digest.
 
 ## Unreleased
 
+### Before you upgrade
+- `core` now runs as the role `core` by default: everything but outbound
+  delivery, so only `mta` delivers mail. Add the role to your store before
+  you upgrade, as an administrator (the seed on the guide's Install page
+  has it now):
+
+  ```json
+  ["x:ClusterRole/set", {"create": {"core": {
+    "name": "core",
+    "description": "core: everything but outbound mail",
+    "tasks": {"@type": "DisableSome", "taskTypes": {"outboundMta": true}},
+    "listeners": {"@type": "EnableAll"}}}}, "roles"]
+  ```
+
+  Or keep things as they were with `server.groups.core.role: ""`. If you
+  upgrade without adding the role, nothing breaks: a pod whose role isn't
+  in the store runs every task, as `core` did before.
+
 ### Changed
+- Only `mta` delivers outbound mail: `core` runs as the role `core`, which
+  leaves delivery out. Before, core delivered a share of it too, from its
+  own address, which the egress check never looked at. (#54)
 - `server.egress.expectedAddresses` also reaches the server, which names
   those addresses in the SPF records it suggests (server 27.1-rc.51 and
   later). Before, the suggested SPF named only the MX hosts, which is

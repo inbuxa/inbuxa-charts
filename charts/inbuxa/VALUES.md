@@ -274,7 +274,7 @@ As front, plus outbound delivery. Place it where its egress address is the one y
 
 #### `server.groups.core`
 
-Everything, including the task scheduler and the alerts. Several replicas take turns: one at a time holds each of those roles (a lease in the store), and another takes over within about four minutes when it stops. Needs a coordinator in the store's settings, as several pods of any group do.
+Everything but outbound delivery, including the task scheduler and the alerts. Several replicas take turns: one at a time holds each of those roles (a lease in the store), and another takes over within about four minutes when it stops. Needs a coordinator in the store's settings, as several pods of any group do. The core role leaves delivery to mta, so placing mta is enough; with role "" core runs every task, delivery included, and needs placing like mta.
 
 - **`server.groups.core.enabled`** (boolean)\
   Default: `true`.
@@ -284,7 +284,7 @@ Everything, including the task scheduler and the alerts. Several replicas take t
   Allowed: at least 0.
 
 - **`server.groups.core.role`** (string)\
-  Default: `""`.\
+  Default: `core`.\
   The registry ClusterRole the group's pods run as; empty runs every task.
 
 - **`server.groups.core.resources`** (object)\
