@@ -2,8 +2,8 @@
 SPDX-FileCopyrightText: 2026 Coffey Labs LLC
 SPDX-License-Identifier: Apache-2.0
 
-After each install and upgrade, when server.egress.expectedAddresses is set:
-a Job placed like the mta pods (their node selector, tolerations, affinity
+After each install and upgrade, when server.egress.expectedAddresses and
+server.egress.checkUrl are set: a Job placed like the mta pods (their node selector, tolerations, affinity
 and labels, so an egress gateway that picks them picks it too) asks
 server.egress.checkUrl which address it came from, and records the answer
 on the mta Deployment as an event, a Warning when it isn't one of the
@@ -15,10 +15,7 @@ Its token may create events in this namespace and nothing else.
 {{- $server := .Values.server }}
 {{- $egress := $server.egress }}
 {{- $mta := $server.groups.mta }}
-{{- if and $egress.expectedAddresses $mta.enabled }}
-{{- if not $egress.checkUrl }}
-{{- fail "server.egress.checkUrl is required with server.egress.expectedAddresses: a URL that answers with the caller's address as plain text" }}
-{{- end }}
+{{- if and $egress.expectedAddresses $egress.checkUrl $mta.enabled }}
 {{- $name := printf "%s-egress-check" (include "inbuxa.fullname" $root) }}
 {{- $hook := dict "helm.sh/hook" "post-install,post-upgrade" "helm.sh/hook-delete-policy" "before-hook-creation" "argocd.argoproj.io/hook" "PostSync" "argocd.argoproj.io/hook-delete-policy" "BeforeHookCreation" }}
 apiVersion: v1

@@ -40,6 +40,9 @@ runs, pinned by digest.
   those addresses in the SPF records it suggests (server 27.1-rc.51 and
   later). Before, the suggested SPF named only the MX hosts, which is
   wrong when mail leaves through an egress gateway.
+- `server.egress.checkUrl` is optional: without it, the addresses still go
+  to the server for its SPF records, and the egress check doesn't run.
+  Before, the chart refused `expectedAddresses` without it.
 
 ## 27.1.0-rc.1
 

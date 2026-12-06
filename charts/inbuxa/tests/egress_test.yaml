@@ -16,13 +16,13 @@ tests:
       - hasDocuments:
           count: 0
 
-  - it: needs a URL to ask
+  - it: checks nothing without a URL to ask, the addresses still go to the server
     template: server/egress-check.yaml
     set:
       server.egress.expectedAddresses: [198.51.100.7]
     asserts:
-      - failedTemplate:
-          errorPattern: checkUrl is required
+      - hasDocuments:
+          count: 0
 
   - it: runs where the mta pods run, with a token that may only create events
     template: server/egress-check.yaml
@@ -86,7 +86,6 @@ tests:
     template: server/deployment.yaml
     set:
       server.egress.expectedAddresses: [198.51.100.7, "2001:db8::7"]
-      server.egress.checkUrl: https://echo.example.test/ip
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env
