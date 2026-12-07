@@ -40,6 +40,11 @@ runs, pinned by digest.
   those addresses in the SPF records it suggests (server 27.1-rc.51 and
   later). Before, the suggested SPF named only the MX hosts, which is
   wrong when mail leaves through an egress gateway.
+- The upgrade Job runs on `helm install` too, before the seed. Pointed at a
+  store an older release set up, an install now stops for
+  `server.upgrade.acknowledgeLayout` as an upgrade does. Before, the seed,
+  or the server pods as they started, upgraded the store's layout without
+  asking.
 - `server.egress.checkUrl` is optional: without it, the addresses still go
   to the server for its SPF records, and the egress check doesn't run.
   Before, the chart refused `expectedAddresses` without it.
