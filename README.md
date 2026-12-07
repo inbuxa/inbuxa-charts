@@ -80,7 +80,7 @@ each one's signature; pushes the chart to `oci://ghcr.io/inbuxa/charts` and
 the Gitea registry, signed with cosign; and puts rendered manifests and a
 minisign-signed `SHA256SUMS` on the release page.
 
-    tools/verify-release.sh 27.1.0-rc.1
+    tools/verify-release.sh 27.1.0-rc.2
 
 checks a release as someone installing it would: the chart's signature, the
 checksums and their signature, and every pinned image's signature.
