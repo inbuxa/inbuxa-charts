@@ -2,8 +2,8 @@
 SPDX-FileCopyrightText: 2026 Coffey Labs LLC
 SPDX-License-Identifier: Apache-2.0
 
-Before an upgrade rolls new pods out: a Job on the new image asks the server
-what the upgrade does to the store, refuses a layout change nobody
+Before an install or upgrade rolls pods out: a Job on the new image asks the
+server what the release does to the store, refuses a layout change nobody
 acknowledged, stops the server pods when a layout step needs every node
 stopped (a rolling update would stall there), and upgrades the store. The
 script is files/upgrade.sh.
@@ -24,13 +24,16 @@ the older release can't read.
 {{- end }}
 {{- end }}
 {{- /*
-Argo CD runs these, and the seed, as PreSync on every sync, the first one
-included. So there the upgrade goes first: on a new store it finds nothing
-to do and changes nothing, and the seed after it still sees a new store.
-Seed first would be wrong: --seed upgrades the store's layout before it
-seeds, past the acknowledgement and the stop below.
+Helm runs this on install too, and Argo CD runs it, and the seed, as
+PreSync on every sync, the first one included. Either way the upgrade goes
+first (its Job's weight is below the seed Job's): on a new store it finds
+nothing to do and changes nothing, and the seed after it still sees a new
+store. On a store an older release set up, it stops for the
+acknowledgement, as an upgrade does. Seed first would be wrong: --seed
+upgrades the store's layout before it seeds, past the acknowledgement and
+the stop below, and so does a server pod when it starts.
 */}}
-{{- $hook := dict "helm.sh/hook" "pre-upgrade,pre-rollback" "helm.sh/hook-delete-policy" "before-hook-creation,hook-succeeded" "argocd.argoproj.io/hook" "PreSync" "argocd.argoproj.io/hook-delete-policy" "BeforeHookCreation,HookSucceeded" }}
+{{- $hook := dict "helm.sh/hook" "pre-install,pre-upgrade,pre-rollback" "helm.sh/hook-delete-policy" "before-hook-creation,hook-succeeded" "argocd.argoproj.io/hook" "PreSync" "argocd.argoproj.io/hook-delete-policy" "BeforeHookCreation,HookSucceeded" }}
 {{- if $upgrade.stopServers }}
 apiVersion: v1
 kind: ServiceAccount
@@ -110,7 +113,7 @@ metadata:
     {{- include "inbuxa.labels" $root | nindent 4 }}
     app.kubernetes.io/component: upgrade
   annotations:
-    {{- toYaml (merge (dict "helm.sh/hook-weight" "0" "argocd.argoproj.io/sync-wave" "-20") $hook) | nindent 4 }}
+    {{- toYaml (merge (dict "helm.sh/hook-weight" "-1" "argocd.argoproj.io/sync-wave" "-20") $hook) | nindent 4 }}
     ignore-check.kube-linter.io/no-liveness-probe: "A one-shot that serves nothing; activeDeadlineSeconds bounds it"
     ignore-check.kube-linter.io/no-readiness-probe: "A one-shot that serves nothing"
     ignore-check.kube-linter.io/restart-policy: "Never on purpose: a failed upgrade is for a person to look at, not to retry"

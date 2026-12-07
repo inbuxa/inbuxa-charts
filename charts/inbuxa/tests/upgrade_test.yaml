@@ -9,20 +9,20 @@ release:
 values:
   - ../ci/defaults-values.yaml
 tests:
-  - it: runs before an upgrade or a rollback, the rights first
+  - it: runs before an install, an upgrade or a rollback, the rights first, the Job before the seed's
     asserts:
       - hasDocuments:
           count: 5
       - equal:
           path: metadata.annotations["helm.sh/hook"]
-          value: pre-upgrade,pre-rollback
+          value: pre-install,pre-upgrade,pre-rollback
       - equal:
           path: metadata.annotations["helm.sh/hook-weight"]
           value: "-10"
         documentIndex: 1
       - equal:
           path: metadata.annotations["helm.sh/hook-weight"]
-          value: "0"
+          value: "-1"
         documentIndex: 4
 
   - it: may scale this release's server Deployments, and nothing else

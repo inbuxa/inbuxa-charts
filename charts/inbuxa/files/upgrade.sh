@@ -2,8 +2,8 @@
 # SPDX-FileCopyrightText: 2026 Coffey Labs LLC
 # SPDX-License-Identifier: Apache-2.0
 #
-# The chart's pre-upgrade run, on the new server image, before Helm rolls
-# out the new pods. It asks the server what the upgrade does to the store
+# The chart's pre-install and pre-upgrade run, on the new server image,
+# before Helm rolls out the pods. It asks the server what the upgrade does to the store
 # (--upgrade-plan), refuses a layout change nobody acknowledged, stops the
 # server pods when a step needs every node stopped, and upgrades the store
 # (--upgrade-store). Only sh, sed and curl: the image has nothing more.
@@ -66,10 +66,16 @@ if [ "$code" = 4 ]; then
       curl -fsS --cacert "$sa/ca.crt" -H "Authorization: Bearer $token" "$@"
     }
     for deployment in $DEPLOYMENTS; do
-      kube -X PATCH -H 'Content-Type: application/merge-patch+json' \
-        -d '{"spec":{"replicas":0}}' \
-        "$api/apis/apps/v1/namespaces/$NAMESPACE/deployments/$deployment/scale" >/dev/null \
-        || { echo "Couldn't scale $deployment to 0." >&2; exit 1; }
+      # On an install the Deployments don't exist yet: nothing to stop
+      status=$(curl -sS -o /dev/null -w '%{http_code}' --cacert "$sa/ca.crt" \
+        -H "Authorization: Bearer $token" -X PATCH \
+        -H 'Content-Type: application/merge-patch+json' -d '{"spec":{"replicas":0}}' \
+        "$api/apis/apps/v1/namespaces/$NAMESPACE/deployments/$deployment/scale")
+      case $status in
+        200) ;;
+        404) echo "$deployment doesn't exist yet: nothing to stop." ;;
+        *) echo "Couldn't scale $deployment to 0 (HTTP $status)." >&2; exit 1 ;;
+      esac
     done
     selector="app.kubernetes.io/instance%3D$RELEASE,app.kubernetes.io/component%3Dserver"
     waited=0
