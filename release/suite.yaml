@@ -8,6 +8,6 @@
 # into the chart; nothing else picks an image.
 #
 # Move these in the pull request that prepares a chart release.
-server: 27.1-rc.53
-webmail: 27.1-rc.18
-console: 27.1-rc.27
+server: 27.1-rc.62
+webmail: 27.1-rc.19
+console: 27.1-rc.28
