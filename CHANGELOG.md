@@ -6,6 +6,47 @@ Chart versions follow the inbuxa suite: release candidates `27.1.0-rc.N`,
 then `27.1.0`. Each release says which server, webmail and console images it
 runs, pinned by digest.
 
+## 27.1.0-rc.3
+
+The third release candidate: for test clusters and test domains, not live
+mail. It runs server 27.1-rc.65, webmail 27.1-rc.20 and console
+27.1-rc.29, pinned by digest: what production runs. The chart itself is
+the same as rc.2's, and none of the images changes the store's layout, so
+from rc.2 it rolls like any upgrade.
+
+### Known limits
+- Tested by us on kind, Kubernetes 1.35, 1.36 and 1.37, amd64 and arm64,
+  under Pod Security "restricted", with the same nightly tests as rc.2. And
+  for seven days on three k3s machines with Cilium, with a fault every day
+  and a node's power pulled four times: every fault recovered on its own.
+  The soak ran server 27.1-rc.62, webmail 27.1-rc.19 and console
+  27.1-rc.28; the changes since are small (the server's own fixes, and
+  `/.well-known/source-offer` in place of `/.well-known/source`). Managed
+  clouds and other distributions aren't tested yet: that's what tester
+  reports are for.
+- When PostgreSQL turns connections away, the server can deliver an
+  outgoing message it has already delivered a second time
+  (inbuxa-server#861, to be fixed in 27.7). The soak saw it twice, after a
+  node lost power: budget `max_connections` for twice the server pods'
+  pools, as the guide's Scaling and placement page says.
+- Push by subscription (`PUSH_URL` in `webmail.extraEnv`) works with one
+  webmail replica only, and the chart refuses it with more
+  (inbuxa-webmail#149). Push through the relay, the default, has no limit.
+- The data store settings are `server.dataStore`, a read-only
+  `config.json`: they change through the values, never in the console.
+- The 27.1 crossing changes a 2026.x store's layout, which can't be undone
+  without a backup taken first. Both install and upgrade refuse it until
+  `server.upgrade.acknowledgeLayout` is 3, and mail is down while it runs.
+- cert-manager is tested in the lab, with a CA ClusterIssuer: issuing,
+  renewal in place, and both rotation policies. It isn't in the nightly
+  runs yet, and an ACME issuer isn't tested.
+- The lab reaches the pods through port-forwards, so the Gateway API and
+  Ingress routes are rendered and checked, but haven't carried live
+  traffic in a test yet.
+- The rendered manifests on the release page are the chart's defaults,
+  with no seed or addresses: a starting point. Render your own with
+  `helm template` and your values, and set `generateSecrets: false`.
+
 ## 27.1.0-rc.2
 
 The second release candidate: for test clusters and test domains, not live
